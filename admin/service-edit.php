@@ -136,23 +136,240 @@ foreach ($currentFaqs as $faq) {
 }
 $faqsText = trim($faqsText);
 
+$pageTitle = 'Edit Service: ' . ($service['name'] ?? '');
 require_once __DIR__ . '/includes/header.php';
+
+$serviceLiveUrl = getServiceUrl($service['slug']);
+$featuredImgVal = trim((string)($service['featured_image'] ?? ''));
+$featuredImgPreview = '';
+if ($featuredImgVal !== '') {
+    $featuredImgPreview = str_starts_with($featuredImgVal, 'http') ? $featuredImgVal : appUrl(ltrim($featuredImgVal, '/'));
+}
 ?>
 
-<div class="adm-header">
-  <div class="adm-header-title">
-    <div class="adm-badge">DISCIPLINE // <?= e($service['number']) ?></div>
-    <h1>Edit Service: <?= e($service['name']) ?></h1>
-    <p class="adm-subtitle">Persistent multi-database storage. Changes immediately update public templates, mega menus, and Markdown mirrors.</p>
+<style>
+  /* Scoped strictly to admin/service-edit.php */
+  .svc-edit-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 1.35rem 1.5rem;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-lg);
+  }
+  .svc-edit-header-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .svc-edit-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    margin-bottom: 0.55rem;
+    border-radius: 9999px;
+    background: var(--adm-teal-dim);
+    border: 1px solid rgba(6, 181, 249, 0.3);
+    color: var(--adm-teal);
+    font-family: var(--adm-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .svc-edit-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--adm-font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    overflow-wrap: break-word;
+  }
+  .svc-edit-subtitle {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--adm-text-muted);
+    max-width: 68ch;
+  }
+  .svc-edit-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .svc-edit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .svc-edit-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .svc-edit-col .admin-card {
+    margin-bottom: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .svc-edit-row-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 1.2fr);
+    gap: 1rem;
+  }
+  .svc-edit-row-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .svc-edit-field {
+    min-width: 0;
+    margin-bottom: 1.15rem;
+  }
+  .svc-edit-field:last-child {
+    margin-bottom: 0;
+  }
+  .svc-edit-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 1.15rem;
+    border-radius: var(--adm-radius);
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    cursor: pointer;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .svc-edit-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--adm-teal);
+    flex-shrink: 0;
+  }
+  .svc-edit-img-preview {
+    margin-top: 0.75rem;
+    border-radius: var(--adm-radius);
+    border: 1px solid var(--adm-border);
+    background: #040e1b;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+  .svc-edit-img-preview img {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .svc-edit-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-family: var(--adm-font-mono);
+    font-size: 0.78rem;
+    color: var(--adm-text-muted);
+  }
+  .svc-edit-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border-subtle);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .svc-edit-meta-key {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--adm-teal);
+    text-transform: uppercase;
+  }
+  .svc-edit-meta-val {
+    color: #f5f7fa;
+  }
+  .svc-edit-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--adm-border-subtle);
+  }
+  .svc-edit-error-box {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--adm-radius);
+    background: var(--adm-danger-dim);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fecaca;
+    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  @media (max-width: 1080px) {
+    .svc-edit-grid {
+      grid-template-columns: 1fr;
+    }
+    .svc-edit-row-3 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .svc-edit-header {
+      padding: 1.1rem 1rem;
+    }
+    .svc-edit-header-actions {
+      width: 100%;
+    }
+    .svc-edit-header-actions .btn-adm {
+      flex: 1;
+      justify-content: center;
+    }
+    .svc-edit-row-3,
+    .svc-edit-row-2 {
+      grid-template-columns: 1fr;
+    }
+    .svc-edit-footer-actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+    .svc-edit-footer-actions .btn-adm {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="svc-edit-header">
+  <div class="svc-edit-header-info">
+    <div class="svc-edit-badge">DISCIPLINE // <?= e($service['number']) ?></div>
+    <h2 class="svc-edit-title">Edit Service: <?= e($service['name']) ?></h2>
+    <p class="svc-edit-subtitle">Persistent multi-database storage. Changes immediately update public templates, navigation menus, and Markdown mirrors.</p>
   </div>
-  <div style="display: flex; gap: 0.75rem;">
+  <div class="svc-edit-header-actions">
     <a href="services.php" class="btn-adm btn-adm-secondary">Back to Services</a>
-    <a href="<?= appUrl('company/' . $service['slug']) ?>" target="_blank" class="btn-adm btn-adm-secondary">View Live Page ↗</a>
+    <a href="<?= e($serviceLiveUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn-adm btn-adm-secondary">View Live Page ↗</a>
   </div>
 </div>
 
 <?php if (!empty($errors)): ?>
-  <div class="alert alert-error" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 8px; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fff;">
+  <div class="svc-edit-error-box" role="alert">
     <?php foreach ($errors as $err): ?>
       <div>● <?= e($err) ?></div>
     <?php endforeach; ?>
@@ -162,124 +379,173 @@ require_once __DIR__ . '/includes/header.php';
 <form method="POST" action="service-edit.php?id=<?= $id ?>">
   <input type="hidden" name="csrf_token" value="<?= getCsrfToken() ?>">
 
-  <div class="adm-editor-grid">
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-      <div class="adm-card">
-        <h3 class="adm-card-title">Core Service Information</h3>
-        
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="name">Service Full Name</label>
-          <input type="text" id="name" name="name" class="form-control" value="<?= e($service['name']) ?>" required>
+  <div class="svc-edit-grid">
+    <!-- Primary Editing Column -->
+    <div class="svc-edit-col">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Core Service Information</h3>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="form-group">
-            <label class="form-label" for="short_title">Short Title (Nav &amp; Badges)</label>
-            <input type="text" id="short_title" name="short_title" class="form-control" value="<?= e($service['short_title']) ?>" required>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="name">Service Full Name <span class="required">*</span></label>
+          <input type="text" id="name" name="name" class="adm-input" value="<?= e($service['name']) ?>" required>
+        </div>
+
+        <div class="svc-edit-row-3">
+          <div class="svc-edit-field">
+            <label class="adm-label" for="short_title">Short Title (Nav &amp; Badges) <span class="required">*</span></label>
+            <input type="text" id="short_title" name="short_title" class="adm-input" value="<?= e($service['short_title']) ?>" required>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="number">Discipline Number (e.g. 01)</label>
-            <input type="text" id="number" name="number" class="form-control" value="<?= e($service['number']) ?>" required>
+          <div class="svc-edit-field">
+            <label class="adm-label" for="number">Discipline No. <span class="required">*</span></label>
+            <input type="text" id="number" name="number" class="adm-input" value="<?= e($service['number']) ?>" placeholder="01" required>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="slug">Clean URL Slug</label>
-            <input type="text" id="slug" name="slug" class="form-control" value="<?= e($service['slug']) ?>" required>
+          <div class="svc-edit-field">
+            <label class="adm-label" for="slug">Clean URL Slug <span class="required">*</span></label>
+            <input type="text" id="slug" name="slug" class="adm-input" value="<?= e($service['slug']) ?>" required>
           </div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="tagline">Service Tagline / Subtitle</label>
-          <input type="text" id="tagline" name="tagline" class="form-control" value="<?= e($service['tagline']) ?>">
+        <div class="svc-edit-field">
+          <label class="adm-label" for="tagline">Service Tagline / Subtitle</label>
+          <input type="text" id="tagline" name="tagline" class="adm-input" value="<?= e($service['tagline']) ?>">
         </div>
 
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="summary">Executive Summary (Cards &amp; Mega Menu)</label>
-          <textarea id="summary" name="summary" class="form-control" rows="3" required><?= e($service['summary']) ?></textarea>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="summary">Executive Summary (Cards &amp; Mega Menu) <span class="required">*</span></label>
+          <textarea id="summary" name="summary" class="adm-textarea" rows="3" required><?= e($service['summary']) ?></textarea>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="description">Full Service Description (Hero Section)</label>
-          <textarea id="description" name="description" class="form-control" rows="5"><?= e($service['description']) ?></textarea>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="description">Full Service Description (Hero Section)</label>
+          <textarea id="description" name="description" class="adm-textarea" rows="5"><?= e($service['description']) ?></textarea>
         </div>
       </div>
 
-      <div class="adm-card">
-        <h3 class="adm-card-title">Deliverables &amp; Performance Benchmarks</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
-          <div class="form-group">
-            <label class="form-label" for="deliverables">Deliverables (One item per line)</label>
-            <textarea id="deliverables" name="deliverables" class="form-control" rows="6"><?= e($deliverablesText) ?></textarea>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Deliverables &amp; Performance Benchmarks</h3>
+        </div>
+        <div class="svc-edit-row-2">
+          <div class="svc-edit-field">
+            <label class="adm-label" for="deliverables">Deliverables (One item per line)</label>
+            <textarea id="deliverables" name="deliverables" class="adm-textarea" rows="6"><?= e($deliverablesText) ?></textarea>
+            <div class="adm-hint">Each non-empty line becomes a deliverable item.</div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="kpis">Target KPIs (One item per line)</label>
-            <textarea id="kpis" name="kpis" class="form-control" rows="6"><?= e($kpisText) ?></textarea>
+          <div class="svc-edit-field">
+            <label class="adm-label" for="kpis">Target KPIs (One item per line)</label>
+            <textarea id="kpis" name="kpis" class="adm-textarea" rows="6"><?= e($kpisText) ?></textarea>
+            <div class="adm-hint">Each non-empty line becomes a performance KPI.</div>
           </div>
         </div>
       </div>
 
-      <div class="adm-card">
-        <h3 class="adm-card-title">SEO &amp; Search Optimization</h3>
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="seo_title">Custom SEO Meta Title</label>
-          <input type="text" id="seo_title" name="seo_title" class="form-control" value="<?= e($service['seo_title'] ?? '') ?>" placeholder="Defaults to: Service Name — BusinessDoctor">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">SEO &amp; Search Optimization</h3>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="seo_description">Custom SEO Meta Description</label>
-          <textarea id="seo_description" name="seo_description" class="form-control" rows="3" placeholder="Defaults to Executive Summary"><?= e($service['seo_description'] ?? '') ?></textarea>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="seo_title">Custom SEO Meta Title</label>
+          <input type="text" id="seo_title" name="seo_title" class="adm-input" value="<?= e($service['seo_title'] ?? '') ?>" placeholder="Defaults to: Service Name — BusinessDoctor">
+        </div>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="seo_description">Custom SEO Meta Description</label>
+          <textarea id="seo_description" name="seo_description" class="adm-textarea" rows="3" placeholder="Defaults to Executive Summary"><?= e($service['seo_description'] ?? '') ?></textarea>
         </div>
       </div>
 
-      <div class="adm-card">
-        <h3 class="adm-card-title">Frequently Asked Questions (FAQs)</h3>
-        <p style="font-size: 0.85rem; color: var(--adm-text-muted); margin-bottom: 1rem;">
-          Enter each FAQ on a new line using format: <code>Question | Answer</code>
-        </p>
-        <textarea id="faqs" name="faqs" class="form-control" rows="6" placeholder="What is the turnaround time? | Typically 2 to 3 weeks from kickoff."><?= e($faqsText) ?></textarea>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Frequently Asked Questions (FAQs)</h3>
+        </div>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="faqs">FAQ Entries</label>
+          <textarea id="faqs" name="faqs" class="adm-textarea" rows="6" placeholder="What is the turnaround time? | Typically 2 to 3 weeks from kickoff."><?= e($faqsText) ?></textarea>
+          <div class="adm-hint">Enter one FAQ per line using format: <code>Question | Answer</code></div>
+        </div>
       </div>
     </div>
 
-    <!-- Sidebar Settings -->
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-      <div class="adm-card">
-        <h3 class="adm-card-title">Publication Status</h3>
-        <label style="display: flex; align-items: center; gap: 0.65rem; cursor: pointer; margin-bottom: 1.25rem;">
-          <input type="checkbox" name="is_active" value="1" <?= $service['is_active'] ? 'checked' : '' ?> style="width: 18px; height: 18px;">
-          <span style="font-size: 0.95rem; color: #fff;">Service Active &amp; Discoverable</span>
+    <!-- Sidebar Settings Column -->
+    <div class="svc-edit-col">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Publication Status</h3>
+        </div>
+
+        <label class="svc-edit-toggle">
+          <input type="checkbox" name="is_active" value="1" <?= $service['is_active'] ? 'checked' : '' ?>>
+          <span>Service Active &amp; Discoverable</span>
         </label>
 
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="sort_order">Sort Order Priority</label>
-          <input type="number" id="sort_order" name="sort_order" class="form-control" value="<?= (int)$service['sort_order'] ?>">
+        <div class="svc-edit-field">
+          <label class="adm-label" for="sort_order">Sort Order Priority</label>
+          <input type="number" id="sort_order" name="sort_order" class="adm-input" value="<?= (int)$service['sort_order'] ?>">
         </div>
 
-        <button type="submit" class="btn-adm btn-adm-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
-          <span>Save Changes to Database</span>
-        </button>
-      </div>
-
-      <div class="adm-card">
-        <h3 class="adm-card-title">Visual Branding &amp; Icon</h3>
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="featured_image">Featured Image URL</label>
-          <input type="text" id="featured_image" name="featured_image" class="form-control" value="<?= e($service['featured_image'] ?? '') ?>" placeholder="assets/img/services/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="icon">Lucide SVG Code</label>
-          <textarea id="icon" name="icon" class="form-control" rows="4" style="font-family: var(--adm-font-mono); font-size: 0.75rem;"><?= e($service['icon'] ?? '') ?></textarea>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem;">
+          <button type="submit" class="btn-adm btn-adm-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+            <span>Save Changes to Database</span>
+          </button>
+          <a href="services.php" class="btn-adm btn-adm-secondary" style="width: 100%; justify-content: center; padding: 0.65rem;">
+            <span>Cancel</span>
+          </a>
         </div>
       </div>
 
-      <div class="adm-card">
-        <h3 class="adm-card-title">Database Metadata</h3>
-        <div style="font-size: 0.82rem; color: var(--adm-text-muted); display: flex; flex-direction: column; gap: 0.5rem; font-family: var(--adm-font-mono);">
-          <div>ID: <?= (int)$service['id'] ?></div>
-          <div>DISCIPLINE: <?= e($service['number']) ?></div>
-          <div>URL: <?= getServiceUrl($service['slug']) ?></div>
-          <div>CREATED: <?= e($service['created_at']) ?></div>
-          <div>UPDATED: <?= e($service['updated_at'] ?: 'N/A') ?></div>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Visual Branding &amp; Icon</h3>
+        </div>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="featured_image">Featured Image URL</label>
+          <input type="text" id="featured_image" name="featured_image" class="adm-input" value="<?= e($service['featured_image'] ?? '') ?>" placeholder="assets/img/services/...">
+          <?php if ($featuredImgPreview !== ''): ?>
+            <div class="svc-edit-img-preview" id="svcImgPreviewWrap">
+              <img src="<?= e($featuredImgPreview) ?>" alt="<?= e($service['name']) ?> preview" id="svcImgPreview">
+            </div>
+          <?php endif; ?>
+        </div>
+        <div class="svc-edit-field">
+          <label class="adm-label" for="icon">Lucide SVG Code</label>
+          <textarea id="icon" name="icon" class="adm-textarea" rows="5" style="font-family: var(--adm-font-mono); font-size: 0.78rem;"><?= e($service['icon'] ?? '') ?></textarea>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Database Metadata</h3>
+        </div>
+        <div class="svc-edit-meta-list">
+          <div class="svc-edit-meta-item">
+            <span class="svc-edit-meta-key">Record ID</span>
+            <span class="svc-edit-meta-val"><?= (int)$service['id'] ?></span>
+          </div>
+          <div class="svc-edit-meta-item">
+            <span class="svc-edit-meta-key">Discipline</span>
+            <span class="svc-edit-meta-val"><?= e($service['number']) ?></span>
+          </div>
+          <div class="svc-edit-meta-item">
+            <span class="svc-edit-meta-key">Resolved URL</span>
+            <span class="svc-edit-meta-val"><?= e($serviceLiveUrl) ?></span>
+          </div>
+          <div class="svc-edit-meta-item">
+            <span class="svc-edit-meta-key">Created</span>
+            <span class="svc-edit-meta-val"><?= e($service['created_at']) ?></span>
+          </div>
+          <div class="svc-edit-meta-item">
+            <span class="svc-edit-meta-key">Updated</span>
+            <span class="svc-edit-meta-val"><?= e($service['updated_at'] ?: 'N/A') ?></span>
+          </div>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="svc-edit-footer-actions">
+    <a href="services.php" class="btn-adm btn-adm-secondary">Cancel</a>
+    <button type="submit" class="btn-adm btn-adm-primary">Save Changes to Database</button>
   </div>
 </form>
 

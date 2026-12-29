@@ -26,7 +26,7 @@ $knownFiles = [
     'md/services.md' => [
         'category' => 'Institutional',
         'title' => 'Services Hub & Capabilities',
-        'endpoint' => '/services.md',
+        'endpoint' => '/service/digital-marketing-company-in-india.md',
         'can_reset' => true,
     ],
     'md/contact.md' => [
@@ -272,7 +272,7 @@ require_once __DIR__ . '/includes/header.php';
 <div class="admin-card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.75rem;">
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
     <!-- Switch File Dropdown -->
-    <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 280px;">
+    <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0; flex-wrap: wrap;">
       <label for="fileSelect" style="font-family: var(--adm-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 700; white-space: nowrap;">
         Select Document:
       </label>
@@ -376,7 +376,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 
   <!-- Workspace Grid: Editor & Live Preview -->
-  <div id="editorWorkspace" style="display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--adm-border); border-bottom-left-radius: var(--adm-radius-lg); border-bottom-right-radius: var(--adm-radius-lg); overflow: hidden; background: #071526; min-height: 580px;">
+  <div id="editorWorkspace" class="adm-editor-split" style="border: 1px solid var(--adm-border); border-bottom-left-radius: var(--adm-radius-lg); border-bottom-right-radius: var(--adm-radius-lg); overflow-x: auto; background: #071526; min-height: 580px;">
     
     <!-- Left: Code Textarea -->
     <div id="editorPane" style="display: flex; flex-direction: column; background: #040D1A; border-right: 1px solid var(--adm-border);">

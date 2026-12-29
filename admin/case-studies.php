@@ -227,8 +227,8 @@ require_once __DIR__ . '/includes/header.php';
       <input type="hidden" name="status" value="<?= e($statusFilter) ?>">
     <?php endif; ?>
 
-    <div class="admin-toolbar-group" style="flex: 1; min-width: 260px; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-      <div class="adm-search-box" style="flex: 1; min-width: 240px; position: relative;">
+    <div class="admin-toolbar-group" style="flex: 1; min-width: 0; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <div class="adm-search-box" style="flex: 1; min-width: 0; position: relative;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--adm-text-dim);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" name="search" value="<?= e($search) ?>" placeholder="Search by client, title, industry..." class="adm-input" style="padding-left: 36px; width: 100%;">
       </div>

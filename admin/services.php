@@ -32,8 +32,8 @@ require_once __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <div class="adm-card">
-  <div style="overflow-x: auto;">
-    <table class="adm-table" style="width: 100%; border-collapse: collapse;">
+  <div class="admin-table-wrapper">
+    <table class="admin-table adm-table">
       <thead>
         <tr style="border-bottom: 1px solid var(--adm-border); text-align: left;">
           <th style="padding: 1rem; width: 60px;">No.</th>

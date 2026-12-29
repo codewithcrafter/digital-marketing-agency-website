@@ -36,6 +36,29 @@ $isLocalHost = in_array($currentHost, ['127.0.0.1:8000', 'localhost:8000', 'loca
                || str_starts_with($currentHost, '127.0.0.1')
                || in_array(php_sapi_name(), ['cli-server', 'cli'], true);
 
+// Optional local-only overrides (.env.local) — never applied in production
+$localEnvLoadedDriver = false;
+if ($isLocalHost) {
+    $localEnvFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env.local';
+    if (file_exists($localEnvFile) && is_readable($localEnvFile)) {
+        $localLines = file($localEnvFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($localLines as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#')) continue;
+            if (str_contains($line, '=')) {
+                [$k, $v] = explode('=', $line, 2);
+                $k = trim($k);
+                $v = trim($v, " \t\n\r\0\x0B\"'");
+                putenv("{$k}={$v}");
+                $_ENV[$k] = $v;
+                if ($k === 'DB_DRIVER' && $v !== '') {
+                    $localEnvLoadedDriver = true;
+                }
+            }
+        }
+    }
+}
+
 // Determine Application Environment: local runs as development, production stays production
 $env = getenv('APP_ENV');
 if ($isLocalHost) {
@@ -97,7 +120,12 @@ $isLocalHost = in_array($currentHost, ['127.0.0.1:8000', 'localhost:8000', 'loca
                || str_starts_with($currentHost, '127.0.0.1')
                || in_array(php_sapi_name(), ['cli-server', 'cli'], true);
 
-if (!empty($envAppUrl) && !($isLocalHost && str_contains($envAppUrl, 'demo.businesdoctor.com'))) {
+$envAppHost = !empty($envAppUrl) ? strtolower((string)(parse_url($envAppUrl, PHP_URL_HOST) ?? '')) : '';
+$envPointsToLocal = in_array($envAppHost, ['localhost', '127.0.0.1'], true)
+                    || str_starts_with($envAppHost, 'localhost')
+                    || str_starts_with($envAppHost, '127.0.0.1');
+
+if (!empty($envAppUrl) && (!$isLocalHost || $envPointsToLocal)) {
     define('BASE_URL', rtrim($envAppUrl, '/'));
 } else {
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)) ? "https://" : "http://";
@@ -118,7 +146,7 @@ if (!empty($envAppUrl) && !($isLocalHost && str_contains($envAppUrl, 'demo.busin
         if ($parts === ['.']) {
             $parts = [];
         }
-        if (!empty($parts) && in_array(end($parts), ['admin', 'api', 'scratch', 'tests'], true)) {
+        if (!empty($parts) && in_array(end($parts), ['admin', 'api', 'scratch', 'tests', 'service'], true)) {
             array_pop($parts);
         }
         $basePath = empty($parts) ? '' : '/' . implode('/', $parts);
@@ -135,18 +163,18 @@ define('ROOT_PATH', dirname(__DIR__));
 // Production environment (demo.businesdoctor.com) stays strictly on SQLite
 $defaultDriver = $isLocalHost ? 'mysql' : 'sqlite';
 $driver = getenv('DB_DRIVER');
-if ($isLocalHost && (!$driver || $driver === 'sqlite' || getenv('APP_ENV') === 'production')) {
+if ($isLocalHost && !$localEnvLoadedDriver && (!$driver || $driver === 'sqlite' || getenv('APP_ENV') === 'production')) {
     $driver = 'mysql';
 }
 if (!$driver) {
     $driver = $defaultDriver;
 }
 define('DB_DRIVER', strtolower(trim((string)$driver)));
-define('DB_HOST', getenv('DB_HOST') ?: 'srv1328.hstgr.io');
-define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'u555726154_businesdoctor');
-define('DB_USER', getenv('DB_USER') ?: 'u555726154_busines');
-define('DB_PASS', (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? getenv('DB_PASS') : 'Busines@2026#');
+define('DB_HOST', (string)(getenv('DB_HOST') ?: ''));
+define('DB_PORT', (string)(getenv('DB_PORT') ?: '3306'));
+define('DB_NAME', (string)(getenv('DB_NAME') ?: ''));
+define('DB_USER', (string)(getenv('DB_USER') ?: ''));
+define('DB_PASS', (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? (string)getenv('DB_PASS') : '');
 define('DB_CHARSET', 'utf8mb4');
 
 $sqliteEnv = getenv('DB_SQLITE_PATH');

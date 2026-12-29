@@ -126,9 +126,17 @@ class MarkdownRouter
             self::sendNotFound("The requested Markdown document '{$path}' does not exist in the md/ folder.");
         }
 
-        // B. Case study detail: /case-studies/{slug}.md -> md/case-studies/{slug}.md
-        if (preg_match('#^/case-studies/([a-zA-Z0-9_-]+)$#', $cleanRoute, $m)) {
-            $candidate = ROOT_PATH . '/md/case-studies/' . $m[1] . '.md';
+        // B. Case study detail .md endpoints are discontinued (return HTTP 404)
+        if (preg_match('#^(?:/md)?/case-studies/([a-zA-Z0-9_-]+)$#', $cleanRoute)) {
+            self::sendNotFound("Individual case study Markdown endpoints have been discontinued.");
+        }
+
+        // B2. Service pages: /service/{page-name}.md -> md/services/{page-name}.md
+        //     Services overview: /service/digital-marketing-company-in-india.md -> md/services.md
+        if (preg_match('#^/service/([a-zA-Z0-9_-]+)$#', $cleanRoute, $m)) {
+            $candidate = $m[1] === 'digital-marketing-company-in-india'
+                ? ROOT_PATH . '/md/services.md'
+                : ROOT_PATH . '/md/services/' . $m[1] . '.md';
             if (file_exists($candidate) && is_file($candidate)) {
                 self::sendResponse(file_get_contents($candidate));
             }
@@ -143,6 +151,12 @@ class MarkdownRouter
                 $rootCandidate = ROOT_PATH . '/md/' . $name . '.md';
                 if (file_exists($rootCandidate) && is_file($rootCandidate)) {
                     self::sendResponse(file_get_contents($rootCandidate));
+                }
+                if ($name === 'digital-marketing-company-in-india') {
+                    $servicesListing = ROOT_PATH . '/md/services.md';
+                    if (file_exists($servicesListing) && is_file($servicesListing)) {
+                        self::sendResponse(file_get_contents($servicesListing));
+                    }
                 }
                 if ($name === 'blog') {
                     $insightsListing = ROOT_PATH . '/md/insights.md';

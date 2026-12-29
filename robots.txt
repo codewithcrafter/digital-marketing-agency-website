@@ -12,9 +12,11 @@ Disallow: /includes/
 Disallow: /scratch/
 Disallow: /tests/
 
-# Prevent crawl bloat on internal search queries while keeping indexable category/service pages open
+# Prevent crawl bloat on internal search and tag filter queries while keeping indexable category/service pages open
 Disallow: /*?search=
 Disallow: /*&search=
+Disallow: /*?tag=
+Disallow: /*&tag=
 
 # XML Sitemap
 Sitemap: https://demo.businesdoctor.com/sitemap.xml

@@ -138,7 +138,7 @@ $requiredMatrix = [
     ],
     'service-detail' => [
         'name' => 'Individual Service',
-        'url' => '/seo-services-in-delhi | /{slug}-company-in-delhi',
+        'url' => '/service/seo-services-in-india | /service/{slug}-company-in-india',
         'required' => ['Organization', 'BreadcrumbList', 'Review', 'Service'],
         'notes' => ['Review' => 'DRAFT — CONTENT REQUIRED: Pending collection & verification of authentic client reviews']
     ]
@@ -498,7 +498,7 @@ require_once __DIR__ . '/includes/header.php';
   <form method="GET" action="schema-manager.php" class="admin-toolbar" style="margin: 0; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; flex: 1;">
       <!-- Search Input -->
-      <div class="adm-search-box" style="min-width: 260px;">
+      <div class="adm-search-box" style="min-width: 0; flex: 1;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" name="search" value="<?= e($search) ?>" placeholder="Search by Page Name, URL, or Schema Name..." class="adm-input">
       </div>

@@ -1,0 +1,449 @@
+/**
+ * BusinessDoctor Individual Case Study Detail Page Stylesheet
+ * Scoped strictly to individual case study pages (does not affect blogs).
+ * Implements: 70/30 Hero + Enquiry Card | 70/30 Content + Sticky TOC
+ */
+
+body[data-page="case-studies"] {
+  overflow-x: clip;
+}
+
+.bd-cs-hero,
+.bd-cs-content-section {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bd-cs-hero *,
+.bd-cs-content-section * {
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   HERO: 70% Case Study Info / 30% Enquiry Form Card
+   ============================================================ */
+.bd-cs-hero {
+  position: relative;
+  padding: clamp(5.75rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.25rem) clamp(2.25rem, 4vw, 3.25rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.bd-cs-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.bd-cs-hero__toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.bd-cs-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: clamp(1.75rem, 3.2vw, 2.75rem);
+  align-items: start;
+}
+
+.bd-cs-hero__left {
+  min-width: 0;
+}
+
+.bd-cs-hero__right {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Match individual blog enquiry card styling */
+.bd-cs-enquiry-card {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #c9e1f4;
+  border-radius: 14px;
+  padding: 1.25rem 1.25rem 1.15rem;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+.bd-cs-enquiry-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0e8ba8;
+  margin-bottom: 0.45rem;
+}
+
+.bd-cs-enquiry-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #0e94b8;
+}
+
+.bd-cs-enquiry-card__title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.bd-cs-enquiry-card__desc {
+  margin: 0 0 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.bd-cs-enquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.bd-cs-enquiry-input,
+.bd-cs-enquiry-select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd9e6;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.82rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.bd-cs-enquiry-input::placeholder {
+  color: #94a3b8;
+}
+
+.bd-cs-enquiry-input:focus,
+.bd-cs-enquiry-select:focus {
+  outline: none;
+  border-color: #0e94b8;
+  box-shadow: 0 0 0 3px rgba(14, 148, 184, 0.14);
+}
+
+.bd-cs-enquiry-btn {
+  margin-top: 0.2rem;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.62rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(95deg, #0d92ad 0%, #2563eb 52%, #6d5ce7 100%);
+  color: #ffffff;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.bd-cs-enquiry-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgba(37, 99, 235, 0.3);
+}
+
+.bd-cs-enquiry-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.bd-cs-enquiry-msg {
+  margin: 0.2rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  display: none;
+}
+
+.bd-cs-enquiry-msg.success {
+  display: block;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.bd-cs-enquiry-msg.error {
+  display: block;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.bd-cs-enquiry-privacy {
+  margin: 0.15rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* ============================================================
+   CONTENT: 70% Case Study Body / 30% Sticky TOC
+   ============================================================ */
+.bd-cs-content-section {
+  padding: clamp(2rem, 3.5vw, 3rem) clamp(1.25rem, 4vw, 2.25rem) clamp(2.5rem, 4.5vw, 3.5rem);
+  overflow: visible;
+  overflow-x: clip;
+}
+
+.bd-cs-content-grid {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  align-items: start;
+  overflow: visible;
+}
+
+.bd-cs-main-col {
+  min-width: 0;
+}
+
+.bd-cs-toc-col {
+  min-width: 0;
+  align-self: stretch;
+  position: relative;
+}
+
+.bd-cs-toc-sticky {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Match blog TOC card styling */
+.bd-cs-toc-sticky .page-toc-card {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #cce2f2;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  padding: 0.95rem 0.85rem 1rem;
+}
+
+.bd-cs-toc-sticky .toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0.45rem 0.7rem;
+  margin-bottom: 0.45rem;
+  border-bottom: 1px solid #e6f0f8;
+}
+
+.bd-cs-toc-sticky .toc-icon {
+  display: none;
+}
+
+.bd-cs-toc-sticky .toc-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+.bd-cs-toc-sticky .toc-count-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #0e8ba8;
+  background: transparent;
+  border: none;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.bd-cs-toc-sticky .toc-nav-list,
+.bd-cs-toc-sticky .toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bd-cs-toc-sticky .toc-item {
+  margin-bottom: 0.18rem;
+}
+
+.bd-cs-toc-sticky .toc-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 7px;
+  border-left: 2px solid transparent;
+  color: #334155;
+  text-decoration: none;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bd-cs-toc-sticky .toc-link:hover {
+  background: #f2f8fd;
+  color: #0c7c9a;
+}
+
+.bd-cs-toc-sticky .toc-link.is-active {
+  background: #e7f4fb;
+  border-left-color: #0e94b8;
+  color: #0c6f8c;
+  font-weight: 700;
+}
+
+.bd-cs-toc-sticky .toc-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  flex-shrink: 0;
+  padding-top: 0.08rem;
+}
+
+.bd-cs-toc-sticky .toc-bullet {
+  display: none;
+}
+
+.bd-cs-toc-sticky .toc-sublist {
+  padding-left: 1.45rem;
+  margin: 0.15rem 0 0.25rem;
+}
+
+.bd-cs-toc-sticky .toc-sublink {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.42rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  border-left: 2px solid transparent;
+  color: #64748b;
+  text-decoration: none;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.bd-cs-toc-sticky .toc-subbullet {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #94a3b8;
+  margin-top: 0.42rem;
+  flex-shrink: 0;
+}
+
+.bd-cs-toc-sticky .toc-sublink.is-active {
+  background: #e7f4fb;
+  border-left-color: #0e94b8;
+  color: #0c6f8c;
+  font-weight: 600;
+}
+
+.bd-cs-toc-sticky .toc-sublink.is-active .toc-subbullet {
+  background: #0e94b8;
+}
+
+/* Mobile collapsible toggle */
+.bd-cs-toc-sticky .toc-mobile-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border: none;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bd-cs-toc-sticky .toc-mobile-chevron {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.bd-cs-toc-sticky .page-toc-card.is-collapsed .toc-mobile-chevron {
+  transform: rotate(-90deg);
+}
+
+.bd-cs-related-wrap {
+  max-width: 1220px;
+  margin: clamp(3rem, 5vw, 4rem) auto 0;
+}
+
+@media (max-width: 1024px) {
+  .bd-cs-hero__grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .bd-cs-content-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .bd-cs-toc-col {
+    order: -1;
+    align-self: auto;
+  }
+  .bd-cs-toc-sticky {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow-y: visible;
+  }
+  .bd-cs-toc-sticky .toc-header {
+    display: none;
+  }
+  .bd-cs-toc-sticky .toc-mobile-toggle {
+    display: flex;
+  }
+  .bd-cs-toc-sticky .page-toc-card.is-collapsed .toc-nav-list {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .bd-cs-hero {
+    padding: 5.25rem 1rem 2rem;
+  }
+  .bd-cs-content-section {
+    padding: 1.75rem 1rem 2.5rem;
+  }
+}

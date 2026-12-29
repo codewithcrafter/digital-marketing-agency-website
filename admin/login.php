@@ -123,10 +123,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </svg>
         </button>
       </div>
-
-      <div style="margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: #B8C7D9;">
-        Default Credentials: <code style="color: #06B5F9; font-family: var(--font-mono);">admin</code> / <code style="color: #06B5F9; font-family: var(--font-mono);">Admin@BusinessDoctor2026</code>
-      </div>
     </form>
   </div>
 

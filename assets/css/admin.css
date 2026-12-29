@@ -224,7 +224,7 @@ body.admin-body {
   flex-direction: column;
   min-height: 100vh;
   background-color: var(--adm-bg);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Topbar */
@@ -1888,5 +1888,187 @@ body.admin-body {
   .adm-workspace-header > div {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* ============================================================
+   PHASE 1 UI REMEDIATION — SHARED LAYOUT, OVERFLOW & RESPONSIVE FIXES
+   ============================================================ */
+
+/* Prevent horizontal document scroll without breaking sticky positioning */
+html,
+body.admin-body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.admin-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-content,
+.admin-card,
+.admin-card-header,
+.adm-form-grid > *,
+.adm-editor-split > *,
+.adm-schema-mode-grid > *,
+.adm-schema-fields-row > * {
+  min-width: 0;
+}
+
+.admin-card {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.admin-card-header {
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+/* Safe grid tracks prevent wide tables/URLs/toolbars from overflowing */
+.adm-form-grid {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+}
+
+.adm-editor-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.adm-schema-mode-grid,
+.adm-schema-fields-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Independent table horizontal scrolling */
+.admin-table-wrapper,
+.admin-table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-table td .btn-adm,
+.admin-table td .status-pill {
+  white-space: nowrap;
+}
+
+/* Long URLs, slugs, metrics & SERP previews */
+.adm-serp-url,
+.adm-serp-title,
+.adm-serp-desc,
+.adm-hint,
+.adm-breadcrumb {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.adm-doc-metrics {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+/* Rich text / Markdown editor containment */
+.adm-doc-canvas,
+.adm-live-preview-box,
+.adm-md-textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+.adm-doc-canvas,
+.adm-live-preview-box {
+  overflow-x: auto;
+}
+
+.adm-doc-canvas table,
+.adm-live-preview-box table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.adm-doc-canvas img,
+.adm-live-preview-box img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Accessible subtle hover states for admin buttons */
+.btn-adm-primary:hover,
+.btn-adm-primary:focus-visible {
+  background-color: var(--adm-teal-hover);
+  color: #041020;
+}
+
+.btn-adm-secondary:hover,
+.btn-adm-secondary:focus-visible {
+  background-color: rgba(6, 181, 249, 0.08);
+  border-color: var(--adm-teal);
+  color: #ffffff;
+}
+
+.btn-adm-danger:hover,
+.btn-adm-danger:focus-visible {
+  background-color: rgba(239, 68, 68, 0.25);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #FECACA;
+}
+
+/* Prevent modals from clipping vertically on short viewports */
+.adm-modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Responsive toast container on narrow screens */
+@media (max-width: 480px) {
+  .adm-toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+  .adm-toast {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Keep topbar crisp on very small viewports (320px-430px) */
+@media (max-width: 430px) {
+  .admin-topbar {
+    padding: 0 0.75rem;
+  }
+  .admin-topbar-right {
+    gap: 0.4rem;
+  }
+  .admin-topbar-right .btn-adm-sm {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .admin-card {
+    padding: 1rem;
+  }
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ensure login page stays clean & non-overflowing down to 320px */
+@media (max-width: 480px) {
+  body:has(.brand-logo) {
+    padding: 1rem !important;
   }
 }

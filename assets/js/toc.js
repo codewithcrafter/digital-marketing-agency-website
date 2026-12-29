@@ -85,6 +85,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Render TOC Markup
   const countLabel = totalCount === 1 ? '1 SECTION' : `${totalCount} SECTIONS`;
+  const isBlogPage = document.body.getAttribute('data-page') === 'blog';
+  const badgeText = isBlogPage ? 'Full Guide' : countLabel;
 
   let html = `
     <div class="toc-header">
@@ -99,15 +101,33 @@ document.addEventListener('DOMContentLoaded', () => {
         </svg>
         <span class="toc-title">TABLE OF CONTENTS</span>
       </div>
-      <span class="toc-count-badge" aria-label="${countLabel}">${countLabel}</span>
+      <span class="toc-count-badge" aria-label="${countLabel}">${badgeText}</span>
     </div>
-    <ul class="toc-nav-list" role="list">
+    <button type="button" class="toc-mobile-toggle" aria-expanded="false" aria-controls="toc-nav-list">
+      <span class="toc-title-wrap">
+        <svg class="toc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span class="toc-title">TABLE OF CONTENTS (${countLabel})</span>
+      </span>
+      <svg class="toc-mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <ul class="toc-nav-list" id="toc-nav-list" role="list">
   `;
 
-  tocTree.forEach((item) => {
+  tocTree.forEach((item, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
     html += `
       <li class="toc-item">
         <a href="#${escapeHtml(item.id)}" class="toc-link" data-target="${escapeHtml(item.id)}">
+          <span class="toc-num" aria-hidden="true">${num}</span>
           <span class="toc-bullet" aria-hidden="true"></span>
           <span class="toc-text">${escapeHtml(item.title)}</span>
         </a>
@@ -135,6 +155,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   tocContainer.innerHTML = html;
   tocContainer.style.display = 'block';
+
+  // Mobile/tablet collapsible TOC behavior
+  const mobileToggle = tocContainer.querySelector('.toc-mobile-toggle');
+  if (window.matchMedia('(max-width: 1024px)').matches) {
+    tocContainer.classList.add('is-collapsed');
+  }
+  if (mobileToggle) {
+    mobileToggle.addEventListener('click', () => {
+      const collapsed = tocContainer.classList.toggle('is-collapsed');
+      mobileToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  }
 
   // Helper: get fixed header height
   function getHeaderOffset() {

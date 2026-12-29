@@ -231,11 +231,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Available library media for cover picker
-$libraryImages = [
-    'assets/images/insight-ai-strategy.webp' => 'AI Transformation in Enterprise',
-    'assets/images/insight-fullstack.webp' => 'Next-Gen Fullstack Frameworks',
-    'assets/images/insight-design-systems.webp' => 'Enterprise Design Systems'
+$candidateLibraryImages = [
+    'assets/img/blog/ai-automation-architecture.svg' => 'AI Automation & Workflow Architecture',
+    'assets/img/blog/web-development-headless.svg' => 'Headless Web Development Architecture',
+    'assets/img/blog/ui-ux-design-system.svg' => 'Enterprise UI/UX Design Systems',
+    'assets/img/blog/seo-growth-analytics.svg' => 'SEO & Growth Analytics Topology',
+    'assets/img/blog/cloud-edge-infrastructure.svg' => 'Cloud & Edge Infrastructure',
+    'assets/img/blog/business-strategy-funnel.svg' => 'Business Strategy & Funnel Yield'
 ];
+$libraryImages = array_filter(
+    $candidateLibraryImages,
+    static fn(string $relPath): bool => file_exists(ROOT_PATH . '/' . ltrim($relPath, '/')),
+    ARRAY_FILTER_USE_KEY
+);
+$coverPreviewUrl = '';
+if (!empty($featuredImage)) {
+    $coverPreviewUrl = str_starts_with($featuredImage, 'http') ? $featuredImage : appUrl(ltrim($featuredImage, '/'));
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -745,25 +757,40 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Cover Preview Box -->
-        <div id="coverPreviewBox" style="<?= empty($featuredImage) ? 'display: none;' : '' ?> margin-top: 1rem;">
+        <style>
+          .adm-studio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+          .adm-studio-thumb { border: 1.5px solid var(--adm-border); border-radius: 6px; overflow: hidden; cursor: pointer; background: #040e1b; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+          .adm-studio-thumb:hover { border-color: var(--adm-teal); }
+          .adm-studio-thumb.is-selected { border-color: var(--adm-teal); box-shadow: 0 0 0 2px rgba(6, 181, 249, 0.35); }
+          .adm-studio-thumb img { width: 100%; height: 54px; object-fit: cover; display: block; }
+          .adm-cover-placeholder { padding: 1.15rem; text-align: center; font-size: 0.78rem; color: var(--adm-text-dim); background: rgba(7, 26, 44, 0.55); border: 1px dashed var(--adm-border); border-radius: 6px; margin-top: 0.75rem; }
+        </style>
+        <div id="coverPreviewBox" style="<?= empty($coverPreviewUrl) ? 'display: none;' : '' ?> margin-top: 1rem;">
           <div style="font-size: 0.78rem; font-weight: 600; color: var(--adm-text-dim); margin-bottom: 0.4rem;">Staged Cover Preview:</div>
-          <div style="position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--adm-border);">
-            <img id="coverPreviewImg" src="<?= !empty($featuredImage) ? '../' . e($featuredImage) : '' ?>" alt="Cover preview" style="width: 100%; height: 160px; object-fit: cover; display: block;">
-            <button type="button" onclick="removeCoverImage()" style="position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.9); color: #fff; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;">Remove</button>
+          <div style="position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--adm-border); background: #040e1b;">
+            <img id="coverPreviewImg" src="<?= e($coverPreviewUrl) ?>" alt="Cover preview" style="width: 100%; max-height: 200px; height: auto; object-fit: contain; display: block;" onerror="this.style.display='none'; document.getElementById('coverPreviewPlaceholder').style.display='block';">
+            <button type="button" onclick="removeCoverImage()" style="position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.92); color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Remove</button>
           </div>
         </div>
+        <div id="coverPreviewPlaceholder" class="adm-cover-placeholder" style="<?= empty($coverPreviewUrl) ? '' : 'display: none;' ?>">
+          No cover image selected. Upload a file or choose a studio asset below.
+        </div>
 
-        <!-- Quick Select from Pre-seeded Assets -->
-        <div style="margin-top: 1.25rem;">
+        <!-- Quick Select from Verified Studio Assets -->
+        <?php if (!empty($libraryImages)): ?>
+        <div style="margin-top: 1.25rem;" id="studioAssetPicker" data-base-url="<?= e(rtrim(BASE_URL, '/')) ?>">
           <div style="font-size: 0.78rem; font-weight: 600; color: var(--adm-text-dim); margin-bottom: 0.5rem;">Or Choose Studio Asset:</div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
-            <?php foreach ($libraryImages as $path => $label): ?>
-              <div onclick="selectLibraryCover('<?= $path ?>')" style="border: 1px solid var(--adm-border); border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color 0.15s ease;" title="<?= e($label) ?>">
-                <img src="../<?= $path ?>" alt="<?= e($label) ?>" style="width: 100%; height: 50px; object-fit: cover; display: block;">
+          <div class="adm-studio-grid">
+            <?php foreach ($libraryImages as $path => $label):
+              $isSelected = (ltrim($featuredImage, '/') === ltrim($path, '/'));
+            ?>
+              <div class="adm-studio-thumb<?= $isSelected ? ' is-selected' : '' ?>" data-asset-path="<?= e($path) ?>" onclick="selectLibraryCover('<?= e($path) ?>')" title="<?= e($label) ?>">
+                <img src="<?= e(appUrl($path)) ?>" alt="<?= e($label) ?>" loading="lazy">
               </div>
             <?php endforeach; ?>
           </div>
         </div>
+        <?php endif; ?>
       </div>
 
       <!-- 3. Author Bylines Card -->
@@ -941,7 +968,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="adm-modal-body">
       <div class="adm-form-group">
         <label class="adm-label">Image URL / Path <span class="required">*</span></label>
-        <input type="text" id="imageModalUrl" class="adm-input" placeholder="assets/images/insight-ai-strategy.webp or https://...">
+        <input type="text" id="imageModalUrl" class="adm-input" placeholder="assets/img/blog/ai-automation-architecture.svg or https://...">
       </div>
       <div class="adm-form-group">
         <label class="adm-label">Image Alt Text (SEO &amp; Accessibility)</label>
@@ -1042,32 +1069,84 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/admin-editor.js"></script>
 
 <script>
-// Cover image handlers
+// Cover image handlers (environment-aware URL resolution)
+function getAdminBaseUrl() {
+  const picker = document.getElementById('studioAssetPicker');
+  return picker && picker.dataset.baseUrl ? picker.dataset.baseUrl.replace(/\/+$/, '') : '';
+}
+
+function resolveCoverAssetUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+  const base = getAdminBaseUrl();
+  const clean = path.replace(/^\/+/, '');
+  return base ? base + '/' + clean : '../' + clean;
+}
+
+function highlightStudioAsset(activePath) {
+  const cleanActive = (activePath || '').replace(/^\/+/, '');
+  document.querySelectorAll('#studioAssetPicker .adm-studio-thumb').forEach(function(el) {
+    const p = (el.dataset.assetPath || '').replace(/^\/+/, '');
+    el.classList.toggle('is-selected', cleanActive !== '' && p === cleanActive);
+  });
+}
+
 function selectLibraryCover(path) {
+  const fileInput = document.getElementById('coverImageFile');
+  if (fileInput) fileInput.value = '';
   document.getElementById('featuredImagePath').value = path;
-  document.getElementById('coverPreviewImg').src = '../' + path;
+  const img = document.getElementById('coverPreviewImg');
+  img.style.display = 'block';
+  img.src = resolveCoverAssetUrl(path);
   document.getElementById('coverPreviewBox').style.display = 'block';
-  showToast('Selected cover image from library', 'info');
-  updateLivePreview();
+  const placeholder = document.getElementById('coverPreviewPlaceholder');
+  if (placeholder) placeholder.style.display = 'none';
+  highlightStudioAsset(path);
+  showToast('Selected cover image from studio library', 'info');
+  if (typeof updateLivePreview === 'function') updateLivePreview();
 }
 
 function removeCoverImage() {
+  const fileInput = document.getElementById('coverImageFile');
+  if (fileInput) fileInput.value = '';
   document.getElementById('featuredImagePath').value = '';
+  const img = document.getElementById('coverPreviewImg');
+  img.removeAttribute('src');
+  img.style.display = 'none';
   document.getElementById('coverPreviewBox').style.display = 'none';
-  showToast('Cover image removed', 'info');
-  updateLivePreview();
+  const placeholder = document.getElementById('coverPreviewPlaceholder');
+  if (placeholder) placeholder.style.display = 'block';
+  highlightStudioAsset('');
+  showToast('Staged cover image cleared', 'info');
+  if (typeof updateLivePreview === 'function') updateLivePreview();
 }
 
 function previewSelectedImage(input) {
-  if (input.files && input.files[0]) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      document.getElementById('coverPreviewImg').src = e.target.result;
-      document.getElementById('coverPreviewBox').style.display = 'block';
-      showToast('Image staged for upload', 'info');
-    };
-    reader.readAsDataURL(input.files[0]);
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowed.includes(file.type)) {
+    input.value = '';
+    showToast('Unsupported format. Please select a JPG, PNG, or WebP image.', 'error');
+    return;
   }
+  if (file.size > 5 * 1024 * 1024) {
+    input.value = '';
+    showToast('Image exceeds the 5 MB upload limit.', 'error');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById('coverPreviewImg');
+    img.style.display = 'block';
+    img.src = e.target.result;
+    document.getElementById('coverPreviewBox').style.display = 'block';
+    const placeholder = document.getElementById('coverPreviewPlaceholder');
+    if (placeholder) placeholder.style.display = 'none';
+    highlightStudioAsset('');
+    showToast('Image staged for upload', 'info');
+  };
+  reader.readAsDataURL(file);
 }
 
 // Markdown Import Handler
@@ -1333,7 +1412,7 @@ function updateLiveRecommendedSchema() {
   const canonicalField = document.getElementById('canonicalUrl') ? document.getElementById('canonicalUrl').value.trim() : '';
   const pageUrl = canonicalField || (baseUrl + '/blog/' + encodeURIComponent(slug));
   
-  const coverImage = (document.getElementById('featuredImagePath') ? document.getElementById('featuredImagePath').value.trim() : '') || 'assets/images/insight-ai-strategy.webp';
+  const coverImage = (document.getElementById('featuredImagePath') ? document.getElementById('featuredImagePath').value.trim() : '') || 'assets/img/blog/ai-automation-architecture.svg';
   const coverAlt = (document.getElementById('coverImageAlt') ? document.getElementById('coverImageAlt').value.trim() : '') || title;
   const imageUrl = coverImage.startsWith('http') ? coverImage : (baseUrl + '/' + coverImage.replace(/^\/+/, ''));
   
